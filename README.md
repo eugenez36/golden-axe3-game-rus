@@ -54,8 +54,8 @@ you hold.
 - **Reproducible build.** `make` rebuilds the image from `assets/`; `make verify`
   checks it against `roms.sha1`. Freshly extracted assets give back the base
   ROM to the byte; the committed ones give the build recorded in `roms.sha1`.
-- **The ROM, taken apart.** Header and vectors as YAML, 210 strings in eleven text
-  files, the font as text art, 19 Nemesis blocks, the sprite art of each
+- **The ROM, taken apart.** Header and vectors as YAML, 185 strings in eleven text
+  files, the font as text art, 23 Nemesis blocks, the sprite art of each
   character as indexed-PNG sheets in the colours the game draws it with, the
   PCM region, the HP table and gameplay constants, the hero panel's data, the
   stages' palettes (28 as `.pal`), six captured palettes and Capstone listings
@@ -63,7 +63,7 @@ you hold.
   `ga3 map` prints the coverage.
 - **Nemesis codec, both ways.** Decoder lifted from the game's disassembly and
   verified against a VRAM dump (3072/3072 bytes). The encoder beats SEGA's on
-  the 14 small blocks (13 780 vs 14 045 bytes) and loses 14–652 bytes on the
+  the 18 small blocks (17 019 vs 17 353 bytes) and loses 14–652 bytes on the
   five big sprite blocks; its output differs from SEGA's, so for byte identity
   the build reuses the original blocks verbatim until you edit them.
 - **Font editing in plain text.** Glyphs as `#`/`.` art. **Ё**, **ё**, **Ъ**,
@@ -183,8 +183,8 @@ Generated from `rom_map.yml`: [docs/rom_map.md](docs/rom_map.md). The short vers
 | `0295EE–029F08`                  | one more Nemesis block (208 tiles)                                                                                                                                                            |
 | `031E16–032934`                  | the stages' palettes: base sets, line 3 by stage, 69 palette scripts, 8 colour cycles; 28 whole palettes as `.pal` (`pal_lines`, `pal_pool`)                                                  |
 | `05AEAA–05AFCE`, `05B30A–05B42A` | the kill counter's display code and digit glyphs, in two former holes                                                                                                                         |
-| `080000–0E8DCA`                  | sprite art by character: 9 blocks of uncompressed tiles in their palette line, 5 Nemesis blocks unpacked to RAM                                                                               |
-| `0E9B00–0EC300`                  | dialogue, credits, ending text                                                                                                                                                                |
+| `080000–0EA6B8`                  | sprite art: 10 blocks of uncompressed tiles (per character, in its palette line), 9 Nemesis blocks (to RAM or VRAM)                                                                           |
+| `0EA6B8–0EC300`                  | dialogue, credits, ending text                                                                                                                                                                |
 | `0F0000–0FFA10`                  | sound: SMPS 68k driver, 27 songs, SFX, the Z80 DAC driver at `0FACC8` and its samples from `0FAEB8`                                                                                           |
 | `0FFA20–100000`                  | the relocated entry stub                                                                                                                                                                      |
 | `100000–102280`                  | the hero stats panel and the «ЖЕСТЬ» difficulty (patches `hero_panel`, `difficulty`)                                                                                                          |

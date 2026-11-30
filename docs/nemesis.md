@@ -22,7 +22,7 @@ A six-ones prefix (`peek(8) >= FC`) means "7 literal bits follow" (3 bits of
 run, 4 bits of pixel), so the code space is 252 of 256 entries. In XOR mode each
 output row is the accumulator XORed with the previous row.
 
-## The 19 blocks in this ROM
+## The 23 blocks in this ROM
 
 | Segment      | Tiles | XOR | Exact size | Pad | Ours      |
 |--------------|-------|-----|------------|-----|-----------|
@@ -40,15 +40,21 @@ output row is the accumulator XORed with the previous row.
 | `nem_01DD16` | 78    | yes | 1369       | —   | 1342      |
 | `nem_01E29A` | 18    | yes | 322        | —   | 318       |
 | `nem_0295EE` | 208   | no  | 2330       | —   | 2264      |
-| **total**    |       |     | **14045**  |     | **13780** |
+| `nem_0E8DCA` | 92    | no  | 725        | 1   | 705       |
+| `nem_0E90A0` | 10    | no  | 58         | 0   | 55        |
+| `nem_0E90DA` | 104   | yes | 1356       | 0   | 1335      |
+| `nem_0E9626` | 56    | yes | 1169       | 1   | 1144      |
+| **total**    |       |     | **17353**  |     | **17019** |
 | `nem_09F760` | 606   | yes | 10032      | 0   | 10085     |
 | `nem_0BB990` | 1510  | no  | 28734      | 0   | 28895     |
 | `nem_0D8EAE` | 1129  | no  | 20715      | 1   | 20729     |
 | `nem_0DDF9A` | 1377  | yes | 26312      | 0   | 26964     |
 | `nem_0E4662` | 1016  | yes | 18280      | 0   | 18389     |
 
-The last five rows are the sprite art of the classes the game unpacks to Work
-RAM (`rom_map.yml`, `art_proud` … `nem_0E4662`): there SEGA's packer still wins,
+The total covers the first 18 rows; the four from `0E8DCA` (14045 bytes
+without them) go straight to VRAM through the translators' copy of NemDec,
+`0FFB30`. The last five rows are the sprite art of the classes the game unpacks
+to Work RAM (`rom_map.yml`, `art_proud` … `nem_0E4662`): there SEGA's packer still wins,
 by 14–652 bytes, so an edited one of them has to fit its slot as it is. The
 `Ours` column packs the original art; the font with this project's glyphs
 packs to 837 of its 840 bytes (`ga3 font info`).

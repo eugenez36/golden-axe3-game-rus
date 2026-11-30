@@ -53,7 +53,7 @@ handler to place its asset:
   word with bits 0, 4, 8 or 12–15 set, a wrong count or a missing `line` is
   refused.
 - **Nemesis** blocks are the identity-sensitive case. Our packer produces
-  smaller output than SEGA's on the 14 small blocks and larger on the five
+  smaller output than SEGA's on the 18 small blocks and larger on the five
   sprite blocks, so recompressing an unchanged block would change the image.
   The handler therefore decodes the committed `.nem`, compares with the
   current tiles (`.4bpp` or the font art) and writes the `.nem` verbatim when

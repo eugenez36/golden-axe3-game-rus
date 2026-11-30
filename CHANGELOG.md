@@ -11,6 +11,18 @@ hash recorded in `roms.sha1`.
 
 ### Added
 
+- **The art after the sprites, `0E8DCA–0EA6B8`.** Four more Nemesis blocks,
+  which the translators' copy of NemDec (`0FFB30`) unpacks straight into
+  VRAM: `nem_0E90A0`, most likely the characters' flickering shadow (tile
+  `7BC`, at every stage start); `nem_0E9626` (VRAM `A640` at power-on); `nem_0E90DA`
+  (stage 4A) and `nem_0E8DCA` (stage 8), each sent by an entry of the stage
+  load lists `[VRAM][block]`. Then `art_list19` (`list19_00.png`, 96 tiles):
+  an effect that stands in for an object's sprite for 30 frames, drawn with
+  line 2. `text_dialogue` now starts at `0EA6B8`: its 25 records before that
+  were these graphics read as letters (185 strings). Our packer beats SEGA's
+  on all four new blocks (17 019 vs 17 353 bytes on the 18 small ones). The
+  build is unchanged.
+
 - **Sprite art by character, in its colours.** `art_main` (22 sheets cut on
   a 32-byte grid from `080000`) is replaced by the blocks the game actually
   reads, found through its DMA lists (`008CA6`), class table (`030D66`) and

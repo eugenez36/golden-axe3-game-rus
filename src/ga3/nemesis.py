@@ -26,7 +26,7 @@ ones is reserved: ``peek(8) >= 0xFC`` means "the next 7 bits are literal"
 A tile is 8 rows of 8 nibbles (4 bytes). In XOR mode the accumulator XORed
 with the previous output row is emitted instead of the row itself.
 
-Encoder notes (why it beats SEGA's packer on the 14 small blocks of this ROM;
+Encoder notes (why it beats SEGA's packer on the 18 small blocks of this ROM;
 on the five sprite blocks of 606-1510 tiles SEGA's is still 14-652 bytes smaller)
 ----------------------------------------------------------------------------------
 * Rare symbols are cheaper inline. A table entry costs 2 bytes plus ``f * len``

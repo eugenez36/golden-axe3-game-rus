@@ -1,6 +1,6 @@
 # assets/gfx/nemesis
 
-The 19 Nemesis-compressed tile blocks of the ROM, one `.nem` each, exactly as
+The 23 Nemesis-compressed tile blocks of the ROM, one `.nem` each, exactly as
 long as the block in the image (0–2 bytes of zero word-alignment padding are
 described in `rom_map.yml`, not stored here).
 

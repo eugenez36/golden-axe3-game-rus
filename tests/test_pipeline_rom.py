@@ -108,7 +108,7 @@ def test_nemesis_parity_on_all_blocks(project, baserom):
         total_ours += len(ours)
     # a packer that wins there too should shrink the set (and the docs that quote it)
     assert larger == NEMESIS_LARGER_THAN_SEGA
-    assert total_rom == 14045
+    assert total_rom == 17353  # 14045 before the four VRAM blocks of 0E8DCA-0E9AB8
     assert total_ours < total_rom
 
 
@@ -121,8 +121,9 @@ def test_text_roundtrip_over_all_segments(project, baserom):
             assert text.table.encode(txt) == bytes(baserom.data[off : off + ln])
             count += 1
     # 202 before Latin V (0x40) and ё (0x3C) became text: binary data now reads as a few more runs;
-    # 209 until text_misc (19 records) turned out to be DAC samples (issue #53)
-    assert count == 190
+    # 209 until text_misc (19 records) turned out to be DAC samples (issue #53);
+    # 190 until 0E9B00-0EA6B8 (25 records) turned out to be sprite art
+    assert count == 165
 
 
 def test_pristine_free_font_slots(project, baserom):

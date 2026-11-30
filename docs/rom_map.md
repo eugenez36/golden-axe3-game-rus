@@ -10,14 +10,14 @@ header checksum `9BB5`, entry point `0FFA20`. The build expands it to 2097152 by
 | Type | Bytes | Share |
 |---|---|---|
 | free | 1029524 | 49.1% |
-| unknown | 413561 | 19.7% |
-| tiles4bpp | 325440 | 15.5% |
-| nemesis | 118124 | 5.6% |
+| unknown | 410179 | 19.6% |
+| tiles4bpp | 328512 | 15.7% |
+| nemesis | 121434 | 5.8% |
 | code | 116786 | 5.6% |
 | data | 40915 | 2.0% |
 | patch | 19982 | 1.0% |
 | pcm | 19288 | 0.9% |
-| text | 11937 | 0.6% |
+| text | 8937 | 0.4% |
 | palette | 920 | 0.0% |
 | header | 512 | 0.0% |
 | table | 163 | 0.0% |
@@ -94,8 +94,12 @@ header checksum `9BB5`, entry point `0FFA20`. The build expands it to 2097152 by
 | `0D8EAE–0DDF9A` | nemesis | nem_0D8EAE | `gfx/nemesis/nem_0D8EAE.nem` | 1129 tiles; class 7 (list 8, palette line 1), unpacked to FF0000; entry 1 of the RAM-art table 00C320; 1 byte of zero padding; *evidence: 00C320 entry 1; the block decodes to 1129 tiles = FF0000-FF8D20, exactly what list 046948 reads; class table 030E1E: list 8, palette byte 1* |
 | `0DDF9A–0E4662` | nemesis | nem_0DDF9A | `gfx/nemesis/nem_0DDF9A.nem` | 1377 tiles, XOR; classes 12 and 13 (lists 13 and 14, palette line 1), unpacked to FF0000; entry 4 of the RAM-art table 00C320; *evidence: 00C320 entry 4; the block decodes to 1377 tiles = FF0000-FFAC20, exactly what lists 0491F8 and 0491AC read; class table 030E8C and 030EA8: lists 13 and 14, palette byte 1* |
 | `0E4662–0E8DCA` | nemesis | nem_0E4662 | `gfx/nemesis/nem_0E4662.nem` | 1016 tiles, XOR; class 8 (list 9, palette line 1), unpacked to FF0000; entry 2 of the RAM-art table 00C320; *evidence: 00C320 entry 2; the block decodes to 1016 tiles = FF0000-FF7F00, exactly what list 04703A reads; class table 030E34: list 9, palette byte 1* |
-| `0E8DCA–0E9B00` | unknown | unk_0E8DCA |  |  |
-| `0E9B00–0EC300` | text | text_dialogue | `text/dialogue.txt` | NPC dialogue, credits and ending text; records before 0EBB64 are binary data that happens to be printable; *evidence: prose: dialogue pages on screen from 0EBB64 (emu/scenes/dialogue_pages.txt); 0EC281 is the end of the last credits record; messages: disasm 01778E lea $ebb42.l + adda.w (a0,d1.w),a0, header = box width, lines shown - 1, then lines ending in FF; every message shown in-game by pointing entry 0 at it in a scratch ROM* |
+| `0E8DCA–0E90A0` | nemesis | nem_0E8DCA | `gfx/nemesis/nem_0E8DCA.nem` | 92 tiles; stage 8 (level select 12): 92 tiles at VRAM 5780; 1 byte of zero padding; *evidence: stage load list entry 0356EA = [5780][000E8DCA]; emulator (bot over the 13 stages, bp 0FFB30): loaded only on stage 8, 45 frames after it starts; VRAM dump: the decoded tiles at 5780* |
+| `0E90A0–0E90DA` | nemesis | nem_0E90A0 | `gfx/nemesis/nem_0E90A0.nem` | 10 tiles; most likely the characters' shadow: 10 tiles at VRAM F780 (tile 7BC), colour 9 only (black in line 0); 00C940 draws them as an object's second sprite from mappings 04030C with base #$7BC, every other frame (bchg #6,$9(a0)), so it flickers; *evidence: stage load list entry 035406 = [F780][000E90A0]; 00C970 move.w #$7bc,d4 in the second sprite path of the builder; emulator: loaded at every stage start and a few more times in the fight (bp 0FFB30, all 13 stages, the bot casting spells); VRAM dump: the decoded tiles at F780* |
+| `0E90DA–0E9626` | nemesis | nem_0E90DA | `gfx/nemesis/nem_0E90DA.nem` | 104 tiles, XOR; stage 4A (level select 5): 104 tiles at VRAM 2640; *evidence: stage load list entry 035506 = [2640][000E90DA]; emulator (bot over the 13 stages, bp 0FFB30): loaded only on stage 4A, at its start; VRAM dump: the decoded tiles at 2640* |
+| `0E9626–0E9AB8` | nemesis | nem_0E9626 | `gfx/nemesis/nem_0E9626.nem` | 56 tiles, XOR; 56 tiles loaded at power-on to VRAM A640 (tile 532) and at a stage start to D000; 00E93E gives an object spawned there with class 5 the VRAM base #$532; 1 byte of zero padding; *evidence: 0002A2 lea $e9626.l,a0; jmp 0FFB24 (after move.l #$50000003,$c00004: VRAM D000); emulator: bp 0002A2 at frame 9 and at the stage start (frame 2760), vwatch: written at A640 on frame 9 and at D000 on frame 2760 by 0FFBFE; VRAM dumps of stages 1, 4A and 8: the decoded tiles at A640* |
+| `0E9AB8–0EA6B8` | tiles4bpp | art_list19 | `gfx/tiles` | DMA list 19: an effect that stands in for an object's sprite for 30 frames (0061AA-0061FE: old mapping kept in +$128, mapping 0EADD4, list 19, timer +$14E = 1E), drawn with palette line 2: 96 tiles, 2 frames; not seen in the emulator yet; *evidence: 0061D8 move.b #$13,$17(a0); 0061B0-0061C0: +$0D = (+$0D & 4) \| 2; list 04AD6C: 13 entries, all in 0E9AB8-0EA6B8 at multiples of 32 from 0E9AB8; the bytes before 0EA6B8 were mapped as text_dialogue records (25 strings of graphics bytes)* |
+| `0EA6B8–0EC300` | text | text_dialogue | `text/dialogue.txt` | NPC dialogue, credits and ending text; records before 0EBB64 are binary data that happens to be printable; *evidence: prose: dialogue pages on screen from 0EBB64 (emu/scenes/dialogue_pages.txt); 0EC281 is the end of the last credits record; messages: disasm 01778E lea $ebb42.l + adda.w (a0,d1.w),a0, header = box width, lines shown - 1, then lines ending in FF; every message shown in-game by pointing entry 0 at it in a scratch ROM* |
 | `0EC300–0F0000` | unknown | unk_0EC300 |  |  |
 | `0F0000–0F0116` | data | snd_tables | `code/snd_tables.m68k` | driver pointer table (11 longs: +00 priority 0F0182, +04 special SFX 0F94E4, +08 music index 0F0116, +0C SFX index 0F93E4, +10 0F002C, +14 PSG envelopes 0F004E, +18 0xA0, +1C update 0F0202, +20/+24 Z80 program 0FACC8/0FAE5E, +28 Z80 loader 0F0858), then modulation and PSG envelope tables (each envelope ends in a command byte: 80 loops, 81 holds, 82 jumps to the next byte's index, 83 holds and mutes; 0F117E-0F120C); *evidence: 0110BC lea $f0028.l,a0; movea.l (a0),a1; jsr (a1) -> bp 0F0858 at frame 9; 010C3C movea.l $f001c.l,a1; jmp (a1) -> bp 0F0202 once a frame (552 hits, frames 13-599); readers: 0F0796 +00, 0F0B90 +04, 0F0908 +08, 0F0A84 +0C, 0F0556 +10, 0F1160 +14, 0F088C +20/+24* |
 | `0F0116–0F0182` | data | snd_music_index | `code/snd_music_index.m68k` | 27 long pointers to songs, IDs 81-9B (97 and 98 share 0F8864); *evidence: 0F0908 movea.l $f0008.l,a4; subi.b #$81,d7; lsl.w #2,d7; movea.l (a4,d7.w),a4; bp 0F091C: a4 = 0F5EFC (8E) at frame 297 (title), 0F1E04 (83) in the main menu, 0F2868 (86) after the hero select* |

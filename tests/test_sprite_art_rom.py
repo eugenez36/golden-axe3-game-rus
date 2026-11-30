@@ -1,4 +1,4 @@
-"""ROM-gated: the sprite art 080000-0E8DCA, walked the way the game reads it.
+"""ROM-gated: the sprite art 080000-0EA6B8, walked the way the game reads it.
 
 Three structures of the game decide where each character's tiles are and which
 palette line draws them:
@@ -8,7 +8,9 @@ palette line draws them:
   [length lo, length hi, source lo, mid, hi (in words), VRAM tile];
 * the class table 030D66 (read at 00779E): each class's list and palette line;
 * the RAM-art table 00C320 (read at 00C310): the Nemesis blocks unpacked to
-  FF0000 for the classes whose lists read Work RAM.
+  FF0000 for the classes whose lists read Work RAM;
+* the stage load lists (6-byte entries [VRAM address][Nemesis block]) and the
+  power-on load at 0002A2: the blocks unpacked straight into VRAM.
 
 The map's segments must agree with all three: every ROM entry of a list starts
 inside its character's block on a whole tile, and each block's display palette
@@ -31,7 +33,7 @@ LIST_SEGMENT = {
     0: "art_proud", 1: "art_proud", 2: None, 3: "art_kain", 4: "art_chronos",
     5: "art_class5", 6: "art_sarah", 7: "art_class6", 8: None, 9: None, 10: None,
     11: "art_class10", 12: "art_class11", 13: None, 14: None, 15: "art_class11",
-    16: "art_objects", 17: "art_objects",
+    16: "art_objects", 17: "art_objects", 19: "art_list19",
 }  # fmt: skip
 # palette line (object +$0D bits 0-1) -> the display palette of a block drawn with it
 LINE_PALETTE = {0: "pal_lines/1", 1: "pal_lines/0", 2: "pal_pool/0"}
@@ -111,9 +113,9 @@ def test_every_rom_entry_starts_on_a_whole_tile_of_its_block(project, baserom):
     assert crossing == [(6, 0x0AD250, 0x120)]
 
 
-def test_the_sprite_blocks_tile_080000_to_0E8DCA(project):
-    segs = [s for s in project.map.segments if 0x080000 <= s.start < 0x0E8DCA]
-    assert segs[0].start == 0x080000 and segs[-1].end == 0x0E8DCA
+def test_the_sprite_blocks_tile_080000_to_0EA6B8(project):
+    segs = [s for s in project.map.segments if 0x080000 <= s.start < 0x0EA6B8]
+    assert segs[0].start == 0x080000 and segs[-1].end == 0x0EA6B8
     for a, b in zip(segs, segs[1:], strict=False):
         assert a.end == b.start, f"gap or overlap between {a.name} and {b.name}"
     assert {s.type for s in segs} == {"tiles4bpp", "nemesis"}
@@ -130,6 +132,9 @@ def test_each_block_shows_the_palette_line_its_class_is_drawn_with(project, base
     lines[16] = lines[17] = {2}  # 007E0C / 007E88: move.b #2,$d(a0)
     assert baserom.u32(0x007E12) == 0x117C0002 and baserom.u16(0x007E16) == 0x000D
     assert baserom.u32(0x007E8E) == 0x117C0002 and baserom.u16(0x007E92) == 0x000D
+    lines[19] = {2}  # 0061B8-0061C0: andi.b #4,d0; ori.b #2,d0; move.b d0,$d(a0)
+    assert baserom.u32(0x0061BC) == 0x00000002 and baserom.u32(0x0061C0) == 0x1140000D
+    assert baserom.u32(0x0061D8) == 0x117C0013  # move.b #$13,$17(a0)
     for n, name in LIST_SEGMENT.items():
         if name is None:
             continue
@@ -148,3 +153,16 @@ def test_the_ram_art_blocks_are_what_the_ram_lists_read(project, baserom):
         for n in reads[i]:
             top = max(s + ln for s, ln in _list_entries(baserom, n))
             assert top == RAM + 32 * tiles, f"list {n} reads up to {top:06X}"
+
+
+def test_the_vram_blocks_are_where_the_load_entries_send_them(project, baserom):
+    # stage load lists: [word VRAM address][long Nemesis block]
+    for entry, vram in ((0x0356EA, 0x5780), (0x035406, 0xF780), (0x035506, 0x2640)):
+        assert baserom.u16(entry) == vram
+        seg = project.map.by_name(f"nem_{baserom.u32(entry + 2):06X}")
+        assert seg.type == "nemesis"
+    # power-on: VRAM D000 (command 50000003), lea $e9626.l,a0, jmp 0FFB24 (NemDec to VRAM)
+    assert baserom.u16(0x000298) == 0x23FC and baserom.u32(0x00029A) == 0x50000003
+    assert baserom.u16(0x0002A2) == 0x41F9
+    assert project.map.by_name(f"nem_{baserom.u32(0x0002A4):06X}").type == "nemesis"
+    assert baserom.u16(0x0002A8) == 0x4EF9 and baserom.u32(0x0002AA) == 0x0FFB24

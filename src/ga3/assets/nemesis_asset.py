@@ -1,6 +1,6 @@
 """Nemesis-compressed graphics, including the font (``format: font_art``).
 
-Byte identity rule: our packer's output differs from SEGA's (smaller on the 14
+Byte identity rule: our packer's output differs from SEGA's (smaller on the 18
 small blocks of this ROM, larger on the five sprite blocks), so recompressing
 unchanged tiles would change the image. The committed ``.nem`` is therefore
 written back verbatim whenever it still decodes to the current tiles; only

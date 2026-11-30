@@ -912,7 +912,29 @@ segments:
       tiles: 1016, xor: true,
       note: "class 8 (list 9, palette line 1), unpacked to FF0000; entry 2 of the RAM-art table 00C320",
       evidence: "00C320 entry 2; the block decodes to 1016 tiles = FF0000-FF7F00, exactly what list 04703A reads; class table 030E34: list 9, palette byte 1" }
-  - { name: text_dialogue, start: 0x0E9B00, end: 0x0EC300, type: text,   path: text/dialogue.txt, min_len: 4,
+  # 0E8DCA-0E9AB8: Nemesis blocks unpacked straight into VRAM by 0FFB30 (the translators'
+  # copy of NemDec, entry 0FFB24). Stage load lists in 0353xx-0357xx are 6-byte entries
+  # [word VRAM address][long Nemesis block], walked with a4 (bp 0FFB24: a4 = 0353EE,
+  # 0353F4, 0353FA ... at a stage start).
+  - { name: nem_0E8DCA,    start: 0x0E8DCA, end: 0x0E90A0, type: nemesis, path: gfx/nemesis/nem_0E8DCA.nem,
+      tiles: 92, xor: false, note: "stage 8 (level select 12): 92 tiles at VRAM 5780; 1 byte of zero padding",
+      evidence: "stage load list entry 0356EA = [5780][000E8DCA]; emulator (bot over the 13 stages, bp 0FFB30): loaded only on stage 8, 45 frames after it starts; VRAM dump: the decoded tiles at 5780" }
+  - { name: nem_0E90A0,    start: 0x0E90A0, end: 0x0E90DA, type: nemesis, path: gfx/nemesis/nem_0E90A0.nem,
+      tiles: 10, xor: false,
+      note: "most likely the characters' shadow: 10 tiles at VRAM F780 (tile 7BC), colour 9 only (black in line 0); 00C940 draws them as an object's second sprite from mappings 04030C with base #$7BC, every other frame (bchg #6,$9(a0)), so it flickers",
+      evidence: "stage load list entry 035406 = [F780][000E90A0]; 00C970 move.w #$7bc,d4 in the second sprite path of the builder; emulator: loaded at every stage start and a few more times in the fight (bp 0FFB30, all 13 stages, the bot casting spells); VRAM dump: the decoded tiles at F780" }
+  - { name: nem_0E90DA,    start: 0x0E90DA, end: 0x0E9626, type: nemesis, path: gfx/nemesis/nem_0E90DA.nem,
+      tiles: 104, xor: true, note: "stage 4A (level select 5): 104 tiles at VRAM 2640",
+      evidence: "stage load list entry 035506 = [2640][000E90DA]; emulator (bot over the 13 stages, bp 0FFB30): loaded only on stage 4A, at its start; VRAM dump: the decoded tiles at 2640" }
+  - { name: nem_0E9626,    start: 0x0E9626, end: 0x0E9AB8, type: nemesis, path: gfx/nemesis/nem_0E9626.nem,
+      tiles: 56, xor: true,
+      note: "56 tiles loaded at power-on to VRAM A640 (tile 532) and at a stage start to D000; 00E93E gives an object spawned there with class 5 the VRAM base #$532; 1 byte of zero padding",
+      evidence: "0002A2 lea $e9626.l,a0; jmp 0FFB24 (after move.l #$50000003,$c00004: VRAM D000); emulator: bp 0002A2 at frame 9 and at the stage start (frame 2760), vwatch: written at A640 on frame 9 and at D000 on frame 2760 by 0FFBFE; VRAM dumps of stages 1, 4A and 8: the decoded tiles at A640" }
+  - { name: art_list19,    start: 0x0E9AB8, end: 0x0EA6B8, type: tiles4bpp, path: gfx/tiles,
+      prefix: list19, palette: pal_pool/0,
+      note: "DMA list 19: an effect that stands in for an object's sprite for 30 frames (0061AA-0061FE: old mapping kept in +$128, mapping 0EADD4, list 19, timer +$14E = 1E), drawn with palette line 2: 96 tiles, 2 frames; not seen in the emulator yet",
+      evidence: "0061D8 move.b #$13,$17(a0); 0061B0-0061C0: +$0D = (+$0D & 4) | 2; list 04AD6C: 13 entries, all in 0E9AB8-0EA6B8 at multiples of 32 from 0E9AB8; the bytes before 0EA6B8 were mapped as text_dialogue records (25 strings of graphics bytes)" }
+  - { name: text_dialogue, start: 0x0EA6B8, end: 0x0EC300, type: text,   path: text/dialogue.txt, min_len: 4,
       prose: [[0x0EBB64, 0x0EC281]],
       messages: 0x0EBB42,  # 16 big-endian offsets from here to the dialogue messages
       note: "NPC dialogue, credits and ending text; records before 0EBB64 are binary data that happens to be printable",
