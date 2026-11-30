@@ -1,0 +1,106 @@
+# Sprite art by character (rom_map.yml art_proud ... nem_0E4662): each hero in turn
+# (0, 1, 2 or 3 presses right on the hero select: Kain, Sarah, Proud, Chronos), stage 1,
+# with a breakpoint on 008D4C, where 008D16 has the DMA list number x 4 in d2 and the
+# object in a0. Found: Kain list 3 (d2 = C), Sarah 6 (18), Proud 1 (4), Chronos 4 (10),
+# the spear soldiers list 5 (14); Kain's object FFC7A4 +$0D = 04, the soldiers' 05, and
+# in the sprite table every hero's tiles (from 3A0) carry palette 0, the soldiers' 1.
+# The breakpoint stays across reset and the hero select animates every hero, so each run
+# logs the select into sprites_select.log first.
+# Run: ga3 emu emu/explore/sprites.txt (4 x about 3700 frames).
+quiet
+
+# kain
+watchlog build/dumps/explore/sprites_select.log
+reset
+include ../scenes/_boot.inc
+press start 10
+wait 120
+press start 10
+wait 400
+press b 6
+wait 60
+press b 6
+wait 100
+watchlog build/dumps/explore/sprites_kain.log
+bp 008D4C
+hold right 60
+hold left+c 60
+dump wram build/dumps/explore/sprites_kain_wram.bin
+dump satvram build/dumps/explore/sprites_kain_sat.bin
+dump cram build/dumps/explore/sprites_kain_cram.bin
+screenshot build/shots/explore/sprites_kain.png 1
+
+# sarah
+watchlog build/dumps/explore/sprites_select.log
+reset
+include ../scenes/_boot.inc
+press start 10
+wait 120
+press right 10
+wait 20
+press start 10
+wait 400
+press b 6
+wait 60
+press b 6
+wait 100
+watchlog build/dumps/explore/sprites_sarah.log
+bp 008D4C
+hold right 60
+hold left+c 60
+dump wram build/dumps/explore/sprites_sarah_wram.bin
+dump satvram build/dumps/explore/sprites_sarah_sat.bin
+dump cram build/dumps/explore/sprites_sarah_cram.bin
+screenshot build/shots/explore/sprites_sarah.png 1
+
+# proud
+watchlog build/dumps/explore/sprites_select.log
+reset
+include ../scenes/_boot.inc
+press start 10
+wait 120
+press right 10
+wait 20
+press right 10
+wait 20
+press start 10
+wait 400
+press b 6
+wait 60
+press b 6
+wait 100
+watchlog build/dumps/explore/sprites_proud.log
+bp 008D4C
+hold right 60
+hold left+c 60
+dump wram build/dumps/explore/sprites_proud_wram.bin
+dump satvram build/dumps/explore/sprites_proud_sat.bin
+dump cram build/dumps/explore/sprites_proud_cram.bin
+screenshot build/shots/explore/sprites_proud.png 1
+
+# chronos
+watchlog build/dumps/explore/sprites_select.log
+reset
+include ../scenes/_boot.inc
+press start 10
+wait 120
+press right 10
+wait 20
+press right 10
+wait 20
+press right 10
+wait 20
+press start 10
+wait 400
+press b 6
+wait 60
+press b 6
+wait 100
+watchlog build/dumps/explore/sprites_chronos.log
+bp 008D4C
+hold right 60
+hold left+c 60
+dump wram build/dumps/explore/sprites_chronos_wram.bin
+dump satvram build/dumps/explore/sprites_chronos_sat.bin
+dump cram build/dumps/explore/sprites_chronos_cram.bin
+screenshot build/shots/explore/sprites_chronos.png 1

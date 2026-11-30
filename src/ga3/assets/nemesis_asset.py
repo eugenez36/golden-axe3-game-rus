@@ -1,10 +1,11 @@
 """Nemesis-compressed graphics, including the font (``format: font_art``).
 
-Byte identity rule: our packer is *smaller* than SEGA's on all 14 blocks of
-this ROM, so recompressing unchanged tiles would change the image. The
-committed ``.nem`` is therefore written back verbatim whenever it still
-decodes to the current tiles; only edited blocks are recompressed. The slot is
-padded with 0x00 up to ``seg.end`` (the base ROM word-aligns blocks the same way).
+Byte identity rule: our packer's output differs from SEGA's (smaller on the 14
+small blocks of this ROM, larger on the five sprite blocks), so recompressing
+unchanged tiles would change the image. The committed ``.nem`` is therefore
+written back verbatim whenever it still decodes to the current tiles; only
+edited blocks are recompressed. The slot is padded with 0x00 up to ``seg.end``
+(the base ROM word-aligns blocks the same way).
 
 Files:
   ``NAME.nem``   committed compressed block, exact size (the map's ``path``)

@@ -53,11 +53,12 @@ handler to place its asset:
   word with bits 0, 4, 8 or 12–15 set, a wrong count or a missing `line` is
   refused.
 - **Nemesis** blocks are the identity-sensitive case. Our packer produces
-  smaller output than SEGA's on all 14 blocks, so recompressing an unchanged
-  block would change the image. The handler therefore decodes the committed
-  `.nem`, compares with the current tiles (`.4bpp` or the font art) and writes
-  the `.nem` verbatim when they match. Only edited blocks are recompressed, and
-  a block that no longer fits its slot fails the build with the overflow count.
+  smaller output than SEGA's on the 14 small blocks and larger on the five
+  sprite blocks, so recompressing an unchanged block would change the image.
+  The handler therefore decodes the committed `.nem`, compares with the
+  current tiles (`.4bpp` or the font art) and writes the `.nem` verbatim when
+  they match. Only edited blocks are recompressed, and a block that no longer
+  fits its slot fails the build with the overflow count.
   The `.4bpp` next to a block, when present, is the source of truth for its
   tiles (the build note says which file it used); delete a stale one after
   editing the `.nem` directly.

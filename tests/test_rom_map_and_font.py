@@ -11,10 +11,10 @@ def test_real_map_loads_and_covers_the_image():
     assert rm.size == 0x100000  # the base ROM
     assert sum(rm.coverage().values()) == rm.image_size == 0x200000  # the 2 MiB build
     names = {s.name for s in rm.segments}
-    for expected in ("vectors", "header", "hp_table", "font", "text_dialogue", "art_main", "pcm"):
+    for expected in ("vectors", "header", "hp_table", "font", "text_dialogue", "art_kain", "pcm"):
         assert expected in names
     nem = rm.by_type("nemesis")
-    assert len(nem) == 14
+    assert len(nem) == 19
     assert rm.by_name("font").get("format") == "font_art"
     assert rm.by_name("font").size == 840
 

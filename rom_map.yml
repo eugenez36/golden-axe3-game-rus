@@ -820,10 +820,10 @@ segments:
       note: "69 word offsets of palette scripts by number; 22/23, 2C/2E and 00/33/34 share a script. A script: byte (count - 1) << 4 | line, byte colour offset (in bytes), then count words; a word with bit 15 set skips its low byte instead of writing",
       evidence: "011294 (into FFE49A) and 01127E (into FFE51A): lea $31e8e,a4; adda.w (a4,d0.w),a4; the script is read at 0112A8-0112D4; 011294 is called at 00B3F6, 00C2AC, 00C2B4, 00D9E2, 00D9F0, 00DE3A, 00E07C, 00E14E, 00EE06, 01127E at 0100E6; the lowest offset (008A) ends the table" }
   - { name: pal_scripts,   start: 0x031F18, end: 0x0323EC, type: data,   path: code/pal_scripts.m68k,
-      note: "palette scripts that change part of a line (44, 42, 43, 3F, 40, 00-34 but 2D), mostly the heroes' line 1; 031F24 (script 42) is Kain's",
-      evidence: "every entry of pal_script_index walked as 0112A8 reads it: these scripts tile 031F18-0323EC without a gap or a byte of anything else; emulator 2026-11-06: Kain's line 1 in FFE49A is set 0's 0323EE changed by 031F24 (13 colours)" }
+      note: "palette scripts that change part of a line (44, 42, 43, 3F, 40, 00-34 but 2D), mostly line 1, the enemies' line (00-25 rewrite colours 1-10 or a few more); 031F24 (script 42) puts the heroes' colours 1-13 into line 1",
+      evidence: "every entry of pal_script_index walked as 0112A8 reads it: these scripts tile 031F18-0323EC without a gap or a byte of anything else; emulator 2026-11-06: on stage 1 line 1 in FFE49A is set 0's 0323EE changed by 031F24 (13 colours); the heroes are drawn with line 0 and the enemies with line 1 (class table 030D66, art_proud ... nem_0E4662), so line 1 is not a hero's" }
   - { name: pal_lines,     start: 0x0323EC, end: 0x032584, type: palette, path: palettes/pal_lines.pal, script: true,
-      labels: ["script 2D; line 1 of the base set (the heroes' line)", "script 35 (loads line 1); its words are line 0 of the base set, every stage", script 36, script 37, script 38, script 39, script 3A, script 3B, script 3C, script 3D, script 3E, script 41],
+      labels: ["script 2D; line 1 of the base set (the enemies' line)", "script 35 (loads line 1); its words are line 0 of the base set (the heroes' line), every stage", script 36, script 37, script 38, script 39, script 3A, script 3B, script 3C, script 3D, script 3E, script 41],
       note: "12 whole-line palette scripts (F_ 00 + 16 words): 2D, 35, 36-3E, 41; pal_sets points at the words of 2D and 35",
       evidence: "pal_script_index entries 2D, 35, 36-3E and 41 walked as 0112A8 reads them: each header F1 00 or F3 00, back to back; pal_sets set 0 lines 1 and 0 are 0323EE and 032410, two bytes into scripts 2D and 35; emulator: FFE49A line 0 = 032410 on all 13 stages" }
   - { name: pal_pool,      start: 0x032584, end: 0x032784, type: palette, path: palettes/pal_pool.pal,
@@ -848,9 +848,70 @@ segments:
       patch: kill_counter, section: tiles,
       note: "kill counter: digit tile upload, 1bpp glyphs from the font art" }
   - { name: free_05B42A,   start: 0x05B42A, end: 0x05B42E, type: free,   fill: 0x00, note: "4 bytes" }
-  - { name: art_main,      start: 0x080000, end: 0x0D8000, type: tiles4bpp, path: gfx/tiles,
-      prefix: art, sheet_tiles: 512, cols: 32, palette: gray,
-      note: "11264 uncompressed tiles in 22 sheets of 512; palette unknown, rendered with a grey ramp" }
+  # Sprite art 080000-0E8DCA: one block per character, walked as the game reads it
+  # (tests/test_sprite_art_rom.py). 008D16 queues an object's frame for DMA: the list
+  # pointer table 008CA6 (20 longs) is indexed by object +$17, each frame is 6-byte
+  # entries [length lo, hi, source lo, mid, hi (words), VRAM tile]. The class table
+  # 030D66 (read at 00779E by class +$131) gives each class its list (+$17) and its
+  # palette line (+$0D); the sprite builder 00C98C puts +$0D bits 0-1 into the tile
+  # word's palette bits, and no mapping word carries palette bits of its own.
+  # Blocks start where their lists start, so many are not on a 32-byte grid from
+  # 080000; the five Nemesis blocks are the classes kept in RAM (loader 00C310).
+  - { name: art_proud,     start: 0x080000, end: 0x091840, type: tiles4bpp, path: gfx/tiles,
+      prefix: proud, palette: pal_lines/1,
+      note: "Proud (class 0, lists 0 and 1, palette line 0: the heroes' line, pal_sets line 0 = pal_lines palette 1): 2242 tiles",
+      evidence: "class table 030D84: list 1, palette byte 0; list 04078E (lists 0 and 1): 637 entries, all in 080000-091840 at multiples of 32 from 080000; emulator: Proud chosen on the hero select queues list 1 (bp 008D4C d2 = 4)" }
+  - { name: art_chronos,   start: 0x091840, end: 0x09F760, type: tiles4bpp, path: gfx/tiles,
+      prefix: chronos, palette: pal_lines/1,
+      note: "Chronos (class 3, list 4, palette line 0): 1785 tiles",
+      evidence: "class table 030DC6: list 4, palette byte 0; list 0439C8: 747 entries in 091840-09F760 at multiples of 32 from 091840; emulator: Chronos queues list 4 (bp 008D4C d2 = 10)" }
+  - { name: nem_09F760,    start: 0x09F760, end: 0x0A1E90, type: nemesis, path: gfx/nemesis/nem_09F760.nem,
+      tiles: 606, xor: true,
+      note: "class 9 (list 10, palette line 1), unpacked to FF0000; entry 0 of the RAM-art table 00C320",
+      evidence: "00C310 movea.l $c320(pc,d0.w),a0 by $C77E, lea $ffff0000,a4, jmp 0FFB42 (Nemesis to RAM); the block decodes to 606 tiles = FF0000-FF4BC0, exactly what list 047728 reads; class table 030E4A: list 10, palette byte 1" }
+  - { name: art_sarah,     start: 0x0A1E90, end: 0x0AD310, type: tiles4bpp, path: gfx/tiles,
+      prefix: sarah, palette: pal_lines/1,
+      note: "Sarah (class 4, list 6, palette line 0): 1444 tiles; one entry of her list (0AD250, 9 tiles) runs 3 tiles into Kain's block",
+      evidence: "class table 030DDC: list 6, palette byte 0; list 0454B8: 618 entries in 0A1E90-0AD370 at multiples of 32 from 0A1E90; Kain's list starts at 0AD310 and uses 0AD310-0AD370 twelve times; emulator: Sarah queues list 6 (bp 008D4C d2 = 18)" }
+  - { name: art_kain,      start: 0x0AD310, end: 0x0BB990, type: tiles4bpp, path: gfx/tiles,
+      prefix: kain, palette: pal_lines/1,
+      note: "Kain (class 2, list 3, palette line 0): 1844 tiles",
+      evidence: "class table 030DB0: list 3, palette byte 0; list 04268C: 767 entries in 0AD310-0BB990 at multiples of 32 from 0AD310; emulator, stage 1: Kain queues list 3 (bp 008D4C d2 = C, object FFC7A4 +$0D = 04), his sprites (tiles 3A0-3BC) carry palette 0 in the SAT dump" }
+  - { name: nem_0BB990,    start: 0x0BB990, end: 0x0C29CE, type: nemesis, path: gfx/nemesis/nem_0BB990.nem,
+      tiles: 1510, xor: false,
+      note: "the winged beast-man (class 1, list 2, palette line 0), unpacked to FF0000; entry 3 of the RAM-art table 00C320",
+      evidence: "00C320 entry 3 (also a long at 00EC3E); the block decodes to 1510 tiles = FF0000-FFBCC0, exactly what list 041792 reads; class table 030D9A: list 2, palette byte 0; emulator: list 2 queued on level-select stage 11 (bp 008D4C)" }
+  - { name: art_class5,    start: 0x0C29CE, end: 0x0C832E, type: tiles4bpp, path: gfx/tiles,
+      prefix: class5, palette: pal_lines/0,
+      note: "enemy class 5, the spear soldier of stage 1 (list 5, palette line 1; the line-1 scripts 00-25 recolour colours 1-10 per stage): 715 tiles",
+      evidence: "class table 030DF2: list 5, palette byte 1; list 044CAE: 325 entries in 0C29CE-0C832E at multiples of 32 from 0C29CE; emulator (bot over the 13 stages): queued on 12 of them, objects +$0D = 05, palette 1 in the SAT" }
+  - { name: art_class6,    start: 0x0C832E, end: 0x0CCA8E, type: tiles4bpp, path: gfx/tiles,
+      prefix: class6, palette: pal_lines/0,
+      note: "enemy class 6 (list 7, palette line 1): 571 tiles",
+      evidence: "class table 030E08: list 7, palette byte 1; list 04644E: 187 entries in 0C832E-0CCA8E at multiples of 32 from 0C832E; emulator (bot over the 13 stages): queued on 9 of them, objects' palette bits 1" }
+  - { name: art_class11,   start: 0x0CCA8E, end: 0x0CF56E, type: tiles4bpp, path: gfx/tiles,
+      prefix: class11, palette: pal_lines/1,
+      note: "enemy classes 11 and 14 (list 12 = list 15, palette line 0, the heroes' line): 343 tiles",
+      evidence: "class table 030E76 and 030EC4: list 12, palette byte 0; list 048714 (lists 12 and 15): 434 entries in 0CCA8E-0CF56E at multiples of 32 from 0CCA8E" }
+  - { name: art_class10,   start: 0x0CF56E, end: 0x0D5CEE, type: tiles4bpp, path: gfx/tiles,
+      prefix: class10, palette: pal_lines/0,
+      note: "enemy class 10 (list 11, palette line 1): 828 tiles",
+      evidence: "class table 030E60: list 11, palette byte 1; list 048162: 234 entries in 0CF56E-0D5CEE at multiples of 32 from 0CF56E; emulator: queued on level-select stage 10, objects' palette bits 1" }
+  - { name: art_objects,   start: 0x0D5CEE, end: 0x0D8EAE, type: tiles4bpp, path: gfx/tiles,
+      prefix: objects, palette: pal_pool/0,
+      note: "lists 16 and 17, objects spawned at 007DF0 and 007E70 with palette line 2 (not seen in the emulator yet): 398 tiles; 0D836E-0D848E (9 tiles) is in no list",
+      evidence: "007E0C move.b #$10,$17(a0) and 007E88 move.b #$11,$17(a0), each followed by move.b #2,$d(a0); lists 04AA06 and 04A834: 145 entries in 0D5CEE-0D8EAE at multiples of 32 from 0D5CEE; VRAM D700-DEFF is filled from 0D5CEE-0D7DEE on stages 2 and 3A (patches.kill_counter evidence)" }
+  - { name: nem_0D8EAE,    start: 0x0D8EAE, end: 0x0DDF9A, type: nemesis, path: gfx/nemesis/nem_0D8EAE.nem,
+      tiles: 1129, xor: false, note: "class 7 (list 8, palette line 1), unpacked to FF0000; entry 1 of the RAM-art table 00C320; 1 byte of zero padding",
+      evidence: "00C320 entry 1; the block decodes to 1129 tiles = FF0000-FF8D20, exactly what list 046948 reads; class table 030E1E: list 8, palette byte 1" }
+  - { name: nem_0DDF9A,    start: 0x0DDF9A, end: 0x0E4662, type: nemesis, path: gfx/nemesis/nem_0DDF9A.nem,
+      tiles: 1377, xor: true,
+      note: "classes 12 and 13 (lists 13 and 14, palette line 1), unpacked to FF0000; entry 4 of the RAM-art table 00C320",
+      evidence: "00C320 entry 4; the block decodes to 1377 tiles = FF0000-FFAC20, exactly what lists 0491F8 and 0491AC read; class table 030E8C and 030EA8: lists 13 and 14, palette byte 1" }
+  - { name: nem_0E4662,    start: 0x0E4662, end: 0x0E8DCA, type: nemesis, path: gfx/nemesis/nem_0E4662.nem,
+      tiles: 1016, xor: true,
+      note: "class 8 (list 9, palette line 1), unpacked to FF0000; entry 2 of the RAM-art table 00C320",
+      evidence: "00C320 entry 2; the block decodes to 1016 tiles = FF0000-FF7F00, exactly what list 04703A reads; class table 030E34: list 9, palette byte 1" }
   - { name: text_dialogue, start: 0x0E9B00, end: 0x0EC300, type: text,   path: text/dialogue.txt, min_len: 4,
       prose: [[0x0EBB64, 0x0EC281]],
       messages: 0x0EBB42,  # 16 big-endian offsets from here to the dialogue messages

@@ -2,7 +2,7 @@
 ; each colour: #RRGGBB as Genesis Plus GX shows it, then the CRAM word;
 ; to change a colour, edit one of them and delete the other (or edit both alike)
 ; each palette is a palette script: 'line L' is the CRAM line it loads
-[palette 0 line 1]  ; script 2D; line 1 of the base set (the heroes' line)
+[palette 0 line 1]  ; script 2D; line 1 of the base set (the enemies' line)
 #000000  0x0000  ; 0
 #FFFFFF  0x0EEE  ; 1
 #909090  0x0888  ; 2
@@ -20,7 +20,7 @@
 #579090  0x0884  ; 14
 #90CEAC  0x0AC8  ; 15
 
-[palette 1 line 1]  ; script 35 (loads line 1); its words are line 0 of the base set, every stage
+[palette 1 line 1]  ; script 35 (loads line 1); its words are line 0 of the base set (the heroes' line), every stage
 #000000  0x0000  ; 0
 #FFCEAC  0x0ACE  ; 1
 #FFAC74  0x06AE  ; 2
