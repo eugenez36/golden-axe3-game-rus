@@ -1,6 +1,6 @@
 # assets/gfx/nemesis
 
-The 14 Nemesis-compressed tile blocks of the ROM, one `.nem` each, exactly as
+The 19 Nemesis-compressed tile blocks of the ROM, one `.nem` each, exactly as
 long as the block in the image (0–2 bytes of zero word-alignment padding are
 described in `rom_map.yml`, not stored here).
 
@@ -14,7 +14,10 @@ Editing workflow:
    edit, and import back with `ga3 tiles import --indexed`).
 3. `ga3 build` recompresses only blocks whose tiles changed and refuses a block
    that no longer fits its slot. Unchanged blocks are written back byte for byte:
-   our packer is smaller than SEGA's, so recompressing would break identity.
+   our packer's output differs from SEGA's, so recompressing would break
+   identity. On the five sprite blocks (`nem_09F760`, `nem_0BB990`,
+   `nem_0D8EAE`, `nem_0DDF9A`, `nem_0E4662`) it is 14–652 bytes larger, so
+   an edited one has to fit as it is.
 
 When a `.4bpp` exists it is the source of truth for that block's tiles and the
 `.nem` is only reused if it still decodes to them; a stale `.4bpp` therefore

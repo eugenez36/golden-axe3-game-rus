@@ -11,6 +11,36 @@ hash recorded in `roms.sha1`.
 
 ### Added
 
+- **Sprite art by character, in its colours.** `art_main` (22 sheets cut on
+  a 32-byte grid from `080000`) is replaced by the blocks the game actually
+  reads, found through its DMA lists (`008CA6`), class table (`030D66`) and
+  RAM-art table (`00C320`): nine sets of sheets, `proud`, `chronos`, `sarah`,
+  `kain`, `class5`, `class6`, `class11`, `class10` and `objects` in
+  `assets/gfx/tiles/`, each starting on its first tile (most were 14 or 16
+  bytes off the old grid, so half the old sheets showed halves of tiles) and
+  shown in the palette line the game draws it with: line 0 for the heroes,
+  line 1 for most enemies, line 2 for the objects of lists 16 and 17. Five
+  Nemesis blocks that sat inside and after the old range
+  (`nem_09F760`, `nem_0BB990`, `nem_0D8EAE`, `nem_0DDF9A`, `nem_0E4662`) are
+  the classes the game unpacks to Work RAM, the winged beast-man among them.
+  On these five our packer is 14–652 bytes larger than SEGA's: unchanged they
+  are written back as they are, an edited one must still fit its slot.
+  `tests/test_sprite_art_rom.py` walks the game's tables. The build is
+  unchanged.
+
+- **The stages' palettes in ROM.** `031E16–032934` is mapped the way the
+  game reads it: base palette sets (`pal_sets`), line 3 of each stage by
+  `$C778`/`$C77A` (`pal_stage`), 69 palette scripts (`pal_script_index`,
+  `pal_scripts`) and 8 colour cycles (`pal_cycles`, the water among them).
+  28 whole palettes are editable as text: `assets/palettes/pal_lines.pal`
+  (12 whole-line scripts, lines 0 and 1 of every stage among them) and
+  `assets/palettes/pal_pool.pal` (line 2 and the 14 line-3 palettes), via a
+  new segment type `palette` that writes the CRAM words exactly; one colour
+  of stage 1's sky turned red in the emulator after a one-word edit. Checked
+  in the emulator on all 13 stages; `tests/test_palettes_rom.py` walks the
+  tables. A build that meets a stale local `unknown_*.raw` now says which
+  `ga3 extract --only` refreshes it. The build is unchanged.
+
 - **Bosses' and scenes' songs by name.** Every song of the game is now traced
   to where it plays (`docs/sound.md`): a boss's song is a stage event
   (`[.. .. 00 ID][00 00 00 03]`, 17 entries in `0EC300–0F0000`), the scenes'
@@ -45,6 +75,9 @@ hash recorded in `roms.sha1`.
   DAC sample, not strings: `assets/text/misc.txt` is gone (210 strings in
   eleven files), and `samples.pcm` now starts where the samples do, `0FAEB8`
   (it began mid-sample at `0FC000`).
+- **Line 1 is the enemies', not the heroes'.** The map called line 1 the
+  heroes' line and `031F24` Kain's palette script; all four heroes are drawn
+  with line 0 (`032410`), as the class table and a sprite-table dump show.
 
 ## [0.37.800] — 2026-11-06
 
